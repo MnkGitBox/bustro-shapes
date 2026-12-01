@@ -1,0 +1,13 @@
+# Inputs and outputs of a build
+inputs/
+out/
+*.osm.pbf
+*.zip
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+.DS_Store

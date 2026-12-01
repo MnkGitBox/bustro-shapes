@@ -1,1 +1,87 @@
 # bustro-shapes
+
+Builds the bus route and rail track shapes the Bustro iOS app downloads: the road between each pair of consecutive bus
+stops of an LTA bus direction, and the track between each pair of consecutive MRT and LRT stations. Shapes come from
+OpenStreetMap route relations, matched and cut against LTA DataMall's stop sequences.
+
+Outputs (format v1, see the app's shape format contract):
+
+| File | Contents |
+|------|----------|
+| `bus-shapes-v1.json` | `hops` (`A>B` stop pair, with `#1`, `#2` variants when routes take different roads) and `routes` (`<ServiceNo>/<Direction>` to its hop keys) |
+| `rail-shapes-v1.json` | `hops` keyed by station pair in travel order |
+| `manifest.json` | sha256 and size of each file |
+| `report/bus-report.md`, `report/bus-report.csv` | pass or fail per DataMall direction, with the reason |
+
+Each hop is a Google encoded polyline (precision 5, latitude then longitude), simplified with Douglas–Peucker at 3 m.
+The JSON has sorted keys and no whitespace, and nothing in it depends on the time of the build, so the same inputs give
+the same bytes.
+
+## Data licence
+
+The shapes are derived from OpenStreetMap data: © OpenStreetMap contributors, available under the
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See
+<https://www.openstreetmap.org/copyright>. The generated files are a derived database under ODbL 1.0
+([DATA_LICENSE.md](DATA_LICENSE.md)) and carry that attribution in their `attribution` field. Stop and station
+sequences come from LTA DataMall.
+
+The code in this repository is under the MIT licence ([LICENSE](LICENSE)).
+
+## Running locally
+
+Python 3.9+ and pyosmium.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# Inputs: the Geofabrik extract, DataMall BusRoutes, BusStops and GTFSScheduleTrain.
+DATAMALL_ACCOUNT_KEY=... .venv/bin/python fetch_inputs.py inputs
+
+# Every output and the manifest.
+.venv/bin/python build.py inputs out
+```
+
+`fetch_inputs.py` reads the DataMall AccountKey from `DATAMALL_ACCOUNT_KEY` and never writes it anywhere. Pass
+`--skip-pbf` to reuse a PBF already in the inputs folder. The PBF (about 250 MB) and the DataMall files stay out of git.
+
+The generators can also run on their own:
+
+```bash
+.venv/bin/python generate_bus_shapes.py inputs/<extract>.osm.pbf inputs/BusRoutes.json inputs/BusStops.json out
+.venv/bin/python generate_rail_shapes.py inputs/<extract>.osm.pbf inputs/gtfs-train out
+.venv/bin/python make_manifest.py out
+```
+
+## Publishing
+
+`.github/workflows/publish.yml` runs every Monday at 04:00 Singapore time and on demand. It fetches the inputs,
+builds, runs `check_publish.py`, keeps the outputs and report as a run artifact for 90 days, and deploys `out/`
+(without `report/`) to Firebase Hosting at <https://bustro-shapes.web.app>, where the app reads `manifest.json`.
+
+`check_publish.py` stops the deploy when fewer than 90% of bus directions pass, or when bus routes or rail hops drop
+by more than 5% from what is published.
+
+The workflow needs:
+
+| Name | Kind | Value |
+|------|------|-------|
+| `DATAMALL_ACCOUNT_KEY` | secret | an LTA DataMall AccountKey |
+| `FIREBASE_SERVICE_ACCOUNT` | secret | JSON key of a service account with the Firebase Hosting Admin role on the project |
+| `FIREBASE_PROJECT_ID` | variable | the Firebase project that owns the `bustro-shapes` Hosting site |
+
+## How a bus direction is matched
+
+1. Candidate relations are OSM `type=route` + `route=bus` relations whose `ref` is the DataMall `ServiceNo`, ranked by
+   how much of LTA's stop sequence their stop nodes (LTA code in `ref`) share, in order.
+2. A relation's ways are chained in relation order. Gaps of up to 50 m are bridged; a wider gap rejects the relation.
+3. Each LTA stop is placed on the chain, in travel order, at the nearest pass within 40 m. When the chain passes a stop
+   more than once (loops, out-and-back roads), the pass whose distance from the previous stop agrees with LTA's
+   `Distance` wins.
+4. The relation passes when at least 95% of the stops (first and last excluded) are within 40 m, in order, and the chain
+   from the first to the last stop is within ±10% of LTA's `Distance`. The first candidate that passes is used.
+5. The chain is cut at each stop's point into hops. Routes are processed in sorted route-key order; a hop that differs
+   from every existing geometry for its stop pair (length differs by 5% or more, or Hausdorff distance 25 m or more)
+   becomes a variant.
+
+Rail uses the fixed list of OSM relations in `generate_rail_shapes.py` and the station pairs of the GTFS feed.

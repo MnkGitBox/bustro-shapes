@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: Deploy to Firebase Hosting
+        description: Publish a GitHub Release and deploy to Firebase Hosting
         type: boolean
         default: true
 
@@ -21,6 +21,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write # create the Release
     env:
       SITE_URL: https://bustro-shapes.web.app
     steps:
@@ -57,6 +59,33 @@ jobs:
           name: shapes-${{ github.run_number }}
           path: out/
           retention-days: 90
+
+      # The ODbL public copy. Builds are deterministic, so an unchanged manifest means unchanged files and no Release.
+      - name: Publish a GitHub Release
+        if: github.event_name == 'schedule' || inputs.deploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -n "$latest" ]; then
+            # Fails the step rather than release again if the last manifest can't be read.
+            gh release download "$latest" --pattern manifest.json --output last-manifest.json
+            if cmp -s last-manifest.json out/manifest.json; then
+              echo "Files unchanged since $latest; no Release."
+              exit 0
+            fi
+          fi
+          tag="shapes-$(date -u +%Y-%m-%d)"
+          if gh release view "$tag" >/dev/null 2>&1; then tag="$tag-${{ github.run_number }}"; fi
+          {
+            echo "Bus and rail route shapes for the Bustro app, built from OpenStreetMap and LTA DataMall."
+            echo
+            sed -n '3,10p' out/report/bus-report.md
+            echo
+            echo "© OpenStreetMap contributors. The files are a derived database under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see [DATA_LICENSE.md](DATA_LICENSE.md)."
+          } > notes.md
+          gh release create "$tag" --title "Shapes $(date -u +%Y-%m-%d)" --notes-file notes.md \
+            out/bus-shapes-v1.json out/rail-shapes-v1.json out/manifest.json out/report/bus-report.md out/report/bus-report.csv
 
       - name: Deploy
         if: github.event_name == 'schedule' || inputs.deploy

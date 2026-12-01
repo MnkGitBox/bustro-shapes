@@ -56,8 +56,9 @@ The generators can also run on their own:
 ## Publishing
 
 `.github/workflows/publish.yml` runs every Monday at 04:00 Singapore time and on demand. It fetches the inputs,
-builds, runs `check_publish.py`, keeps the outputs and report as a run artifact for 90 days, and deploys `out/`
-(without `report/`) to Firebase Hosting at <https://bustro-shapes.web.app>, where the app reads `manifest.json`.
+builds, runs `check_publish.py` and keeps the outputs and report as a run artifact for 90 days. When the files
+changed, it publishes them with the report as a GitHub Release (the ODbL public copy). It then deploys `out/` (without
+`report/`) to Firebase Hosting at <https://bustro-shapes.web.app>, where the app reads `manifest.json`.
 
 `check_publish.py` stops the deploy when fewer than 90% of bus directions pass, or when bus routes or rail hops drop
 by more than 5% from what is published.

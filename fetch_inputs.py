@@ -19,7 +19,7 @@ import urllib.request
 import zipfile
 
 DATAMALL = "https://datamall2.mytransport.sg/ltaodataservice"
-PBF_URL = "https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf"
+PBF_URL = "https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf"
 PBF_NAME = "malaysia-singapore-brunei-latest.osm.pbf"
 PAGE = 500
 USER_AGENT = "bustro-shapes/1"

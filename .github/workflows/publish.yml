@@ -24,9 +24,9 @@ jobs:
     env:
       SITE_URL: https://bustro-shapes.web.app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -36,14 +36,22 @@ jobs:
       - name: Fetch inputs
         env:
           DATAMALL_ACCOUNT_KEY: ${{ secrets.DATAMALL_ACCOUNT_KEY }}
-        run: python fetch_inputs.py inputs
+        run: python fetch_inputs.py inputs --skip-pbf
+
+      # Over IPv4: the runners have no IPv6 route, and Python fails on Geofabrik's IPv6 address.
+      - name: Fetch the OSM extract
+        run: |
+          curl --fail --location --ipv4 --retry 5 --retry-all-errors --retry-delay 30 --show-error --silent \
+            --user-agent bustro-shapes/1 --output inputs/malaysia-singapore-brunei-latest.osm.pbf \
+            https://download.geofabrik.de/asia/malaysia-singapore-brunei/malaysia-singapore-brunei-latest.osm.pbf
+          ls -l inputs/*.osm.pbf
 
       - run: python build.py inputs out
 
       - name: Check before publishing
         run: python check_publish.py out "$SITE_URL"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: shapes-${{ github.run_number }}

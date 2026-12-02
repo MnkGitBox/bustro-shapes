@@ -11,7 +11,9 @@ Outputs (format v1, see the app's shape format contract):
 | `bus-shapes-v1.json` | `hops` (`A>B` stop pair, with `#1`, `#2` variants when routes take different roads) and `routes` (`<ServiceNo>/<Direction>` to its hop keys) |
 | `rail-shapes-v1.json` | `hops` keyed by station pair in travel order |
 | `manifest.json` | sha256 and size of each file |
+| `walk-graph-v1.bin` | the Singapore foot network, contracted to junctions (see the app's walk graph format contract) |
 | `report/bus-report.md`, `report/bus-report.csv` | pass or fail per DataMall direction, with the reason |
+| `report/walk-report.md`, `report/walk-report.csv` | the walk graph's checks and regression walks (`walk_checks.py`) |
 
 Each hop is a Google encoded polyline (precision 5, latitude then longitude), simplified with Douglas–Peucker at 3 m.
 The JSON has sorted keys and no whitespace, and nothing in it depends on the time of the build, so the same inputs give
@@ -50,8 +52,22 @@ The generators can also run on their own:
 ```bash
 .venv/bin/python generate_bus_shapes.py inputs/<extract>.osm.pbf inputs/BusRoutes.json inputs/BusStops.json out
 .venv/bin/python generate_rail_shapes.py inputs/<extract>.osm.pbf inputs/gtfs-train out
+.venv/bin/python generate_walk_graph.py inputs/<extract>.osm.pbf out
+.venv/bin/python walk_checks.py inputs/<extract>.osm.pbf out
 .venv/bin/python make_manifest.py out
+
+# One walk on the graph, with its path.
+.venv/bin/python walk_router.py out/walk-graph-v1.bin 1.375947,103.876856 1.376736,103.877158 --path
+
+# Tests (no network, no PBF).
+.venv/bin/python -m unittest discover tests
 ```
+
+`walk_checks.py` writes `report/walk-places.json` (bus stops, MRT/LRT exits and bridge and tunnel ends from the PBF)
+and checks the graph against it: stop and exit walks over twice the straight line, disconnected pieces near a stop,
+bridge and tunnel ends left unjoined, and the walks in `regression_walks.csv`. That list holds OSM end points only, by
+category (crossings, transfers, access and egress, linkways, footbridges, underpasses, park connectors and known
+gaps); edit it by hand and keep about 47 rows.
 
 ## Publishing
 
@@ -61,7 +77,9 @@ changed, it publishes them with the report as a GitHub Release (the ODbL public 
 `report/`) to Firebase Hosting at <https://bustro-shapes.web.app>, where the app reads `manifest.json`.
 
 `check_publish.py` stops the deploy when fewer than 90% of bus directions pass, or when bus routes or rail hops drop
-by more than 5% from what is published.
+by more than 5% from what is published. For the walk graph it downloads the published graph, runs the same checks on
+it, and stops the deploy when the regression walks' median detour or road share rises by more than 0.02, more of them
+have no path, or a check's count grows by more than max(3, 5%). Nothing published yet passes.
 
 The workflow needs:
 

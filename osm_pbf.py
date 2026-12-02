@@ -1,4 +1,5 @@
-"""Reads route relations, with their ways and nodes resolved, from an OSM PBF in three passes (relations, ways, nodes)."""
+"""Reads an OSM PBF: route relations with their ways and nodes resolved (three passes: relations, ways, nodes), and
+tagged ways with their node locations (one pass)."""
 
 import osmium
 
@@ -36,3 +37,22 @@ def load(path, keep):
         if node.location.valid():
             nodes[node.id] = (node.location.lon, node.location.lat, {tag.k: tag.v for tag in node.tags} if node.tags else {})
     return relations, ways, nodes
+
+
+def tagged_ways(path, key, keep=None):
+    """Yields (way id, tags, [(node id, lng e7, lat e7)]) for each way with tag key that keep(tags) accepts (all if None).
+
+    Locations are OSM's own fixed-point integers (degrees x 10^7). A node missing from the extract is left out.
+    """
+    processor = (
+        osmium.FileProcessor(path, osmium.osm.NODE | osmium.osm.WAY)
+        .with_locations()
+        .with_filter(osmium.filter.EntityFilter(osmium.osm.WAY))
+        .with_filter(osmium.filter.KeyFilter(key))
+    )
+    for way in processor:
+        tags = {tag.k: tag.v for tag in way.tags}
+        if keep is not None and not keep(tags):
+            continue
+        refs = [(node.ref, node.location.x, node.location.y) for node in way.nodes if node.location.valid()]
+        yield way.id, tags, refs

@@ -80,6 +80,7 @@ class RejectionTests(unittest.TestCase):
             [fmt.Edge(0, 1, 0, 0, 0, ())],
             [fmt.Edge(0, 1, 10, 9, 0, ())],
             [fmt.Edge(0, 1, 10, 10, 0, ((1600000, 103800000),))],
+            [fmt.Edge(0, 1, 10, 10, 256, ())],
         ]
         for edges in bad:
             with self.assertRaises(fmt.FormatError, msg=edges):
@@ -93,6 +94,12 @@ class RejectionTests(unittest.TestCase):
         for broken in (b"XWGR" + data[4:], rewrap(body, version=2), rewrap(body, size=len(body) + 1), data[:-3], data[:8]):
             with self.assertRaises(fmt.FormatError):
                 fmt.decode(broken)
+
+    def test_reader_rejects_an_attribution_that_isnt_utf8(self):
+        body = bytearray(body_of(fmt.encode(fmt.ATTRIBUTION, NODES, EDGES)))
+        body[2] = 0xFF
+        with self.assertRaises(fmt.FormatError):
+            fmt.decode(rewrap(bytes(body)))
 
     def test_reader_rejects_bytes_left_over(self):
         body = body_of(fmt.encode(fmt.ATTRIBUTION, NODES, EDGES))
@@ -110,9 +117,13 @@ class RejectionTests(unittest.TestCase):
 class GoldenTests(unittest.TestCase):
     """The fixtures the app's decoder tests read; rewrite them with tests/golden.py only on a deliberate format change."""
 
+    # Compares the header and the uncompressed body: the compressed bytes depend on the zlib build.
     def test_writer_still_produces_the_golden_bytes(self):
         with open(golden.BIN_PATH, "rb") as file:
-            self.assertEqual(fmt.encode(fmt.ATTRIBUTION, golden.NODES, golden.EDGES), file.read())
+            stored = file.read()
+        written = fmt.encode(fmt.ATTRIBUTION, golden.NODES, golden.EDGES)
+        self.assertEqual(written[: fmt.HEADER.size], stored[: fmt.HEADER.size])
+        self.assertEqual(zlib.decompress(written[fmt.HEADER.size :], -15), zlib.decompress(stored[fmt.HEADER.size :], -15))
 
     def test_golden_file_decodes_to_the_golden_values(self):
         with open(golden.JSON_PATH, encoding="utf-8") as file:

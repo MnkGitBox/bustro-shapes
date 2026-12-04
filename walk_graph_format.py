@@ -101,6 +101,9 @@ def encode_body(attribution, nodes, edges):
             raise FormatError(f"edge {edge.from_node}-{edge.to_node} has a bad length or cost")
         if len(edge.shape) > MAX_SHAPE_COUNT:
             raise FormatError(f"edge {edge.from_node}-{edge.to_node} has too many shape points")
+        # Kinds a reader doesn't know are allowed; they only have to fit the byte.
+        if not 0 <= edge.kind <= 0xFF:
+            raise FormatError(f"edge {edge.from_node}-{edge.to_node} has kind {edge.kind}, outside a byte")
         previous = nodes[edge.from_node]
         for point in edge.shape:
             _check_point(point)
@@ -125,6 +128,8 @@ def encode_body(attribution, nodes, edges):
     ]
 
 
+# The compressed bytes depend on the zlib build, so a runner with another zlib publishes an unchanged graph under a new
+# sha256; the golden test compares the body for the same reason.
 def compress(body):
     compressor = zlib.compressobj(9, zlib.DEFLATED, -15)
     return compressor.compress(body) + compressor.flush()
@@ -182,7 +187,10 @@ def decode(data):
 
     reader = _Reader(body)
     (attribution_length,) = reader.unpack("<H")
-    attribution = reader.take(attribution_length).decode("utf-8")
+    try:
+        attribution = reader.take(attribution_length).decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise FormatError(f"attribution isn't UTF-8: {error}") from error
     node_count, edge_count, shape_count = reader.unpack("<III")
     nodes = list(zip(reader.column("i", node_count), reader.column("i", node_count)))
     for node in nodes:

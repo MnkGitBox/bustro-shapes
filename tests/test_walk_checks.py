@@ -90,6 +90,12 @@ class CrossingTests(unittest.TestCase):
         g = graph(nodes, [(0, 2, fmt.ROAD, []), (2, 1, fmt.ROAD, []), (2, 3, fmt.FOOTWAY, [])])
         self.assertEqual(walk_checks.check_crossings(g, places(crossings=[self.crossing(at(0, 10), at(5, 10))])), [])
 
+    def test_an_end_shared_by_two_nodes_at_one_position_is_joined_if_either_is(self):
+        # Nodes 2 and 3 round to the same point; 2 is a lone bridge end, 3 joins the road.
+        nodes = [at(0, 0), at(0, 20), at(0, 10), at(0, 10), at(5, 10)]
+        g = graph(nodes, [(0, 3, fmt.ROAD, []), (3, 1, fmt.ROAD, []), (2, 4, fmt.FOOTWAY, [])])
+        self.assertEqual(walk_checks.check_crossings(g, places(crossings=[self.crossing(at(0, 10))])), [])
+
     def test_an_end_inside_an_edge_shape_is_joined(self):
         g = graph([at(0, 0), at(0, 20)], [(0, 1, fmt.FOOTWAY, [at(0, 10)])])
         self.assertEqual(walk_checks.check_crossings(g, places(crossings=[self.crossing(at(0, 10))])), [])
@@ -110,6 +116,19 @@ class RegressionTests(unittest.TestCase):
         self.assertAlmostEqual(metrics["regressionMedianRatio"], 1.0, places=3)
         # 10 of the 30 units walked are on the major road.
         self.assertAlmostEqual(metrics["regressionRoadShare"], 1 / 3, places=3)
+
+
+class LoadWalksTests(unittest.TestCase):
+    def test_a_walk_that_starts_where_it_ends_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "walks.csv")
+            with open(path, "w", encoding="utf-8") as file:
+                file.write("id,category,description,from_lat,from_lng,to_lat,to_lng\nX1,named,same,1.3,103.8,1.3,103.8\n")
+            with self.assertRaisesRegex(ValueError, "X1"):
+                walk_checks.load_walks(path)
+
+    def test_the_committed_walks_load(self):
+        self.assertTrue(walk_checks.load_walks())
 
 
 class GateTests(unittest.TestCase):

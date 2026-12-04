@@ -83,7 +83,7 @@ def extract_places(pbf, output_dir, boundary=None):
         ends = []
         # A closed way has one end.
         for _, x, y in {refs[0][0]: refs[0], refs[-1][0]: refs[-1]}.values():
-            if boundary.contains(x, y):
+            if x is not None and boundary.contains(x, y):
                 ends.append([generate_walk_graph.microdegrees(y) / 1e6, generate_walk_graph.microdegrees(x) / 1e6])
         if ends:
             crossing = "bridge" if _is_set(tags.get("bridge")) else "tunnel"
@@ -113,6 +113,9 @@ def load_walks(path=REGRESSION_WALKS):
     for row in rows:
         for key in ("from_lat", "from_lng", "to_lat", "to_lng"):
             row[key] = float(row[key])
+        # A detour ratio needs a straight line to divide by.
+        if (row["from_lat"], row["from_lng"]) == (row["to_lat"], row["to_lng"]):
+            raise ValueError(f"regression walk {row['id']} starts where it ends")
     return rows
 
 
@@ -209,16 +212,20 @@ def check_pieces(graph, places):
 def check_crossings(graph, places):
     """Bridge and tunnel way ends that are dead ends or missing from the graph with another edge within JOIN_REACH."""
     index = walk_router.index_of(graph)
-    nodes = {node: i for i, node in enumerate(graph.nodes)}
+    # Distinct OSM nodes can round to one position, so each position keeps all of its nodes.
+    nodes = collections.defaultdict(list)
+    for i, node in enumerate(graph.nodes):
+        nodes[node].append(i)
     interior = set(graph.shape_points)
     found = []
     for crossing in places["crossings"]:
         for lat, lng in crossing["ends"]:
             key = (round(lat * 1e6), round(lng * 1e6))
-            node = nodes.get(key)
-            if (node is not None and len(index.adjacent[node]) > 1) or (node is None and key in interior):
+            at = nodes.get(key, [])
+            if any(len(index.adjacent[i]) > 1 for i in at) or (not at and key in interior):
                 continue
-            skip = set(index.adjacent[node]) if node is not None else set()
+            node = at[0] if at else None
+            skip = {edge for i in at for edge in index.adjacent[i]}
             near = index.nearest((lat, lng), JOIN_REACH, skip)
             if near is not None:
                 found.append(

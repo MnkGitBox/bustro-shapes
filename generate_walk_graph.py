@@ -50,7 +50,7 @@ def classify(tags):
     if highway == "steps":
         return fmt.STEPS
     if highway == "cycleway":
-        return fmt.PATH if foot in ("yes", "designated") else None
+        return fmt.PATH if foot in FOOT_ALLOWED else None
     if highway in MINOR_ROADS or highway in MAJOR_ROADS:
         sides = (tags.get("sidewalk:left"), tags.get("sidewalk:right"))
         if tags.get("sidewalk") == "separate" or tags.get("sidewalk:both") == "separate" or sides == ("separate", "separate"):
@@ -125,7 +125,7 @@ def read_segments(pbf, boundary, stats):
     segments = {}
 
     def position(node_id, x, y):
-        if not (boundary.box[0] <= x <= boundary.box[2] and boundary.box[1] <= y <= boundary.box[3]):
+        if x is None or not (boundary.box[0] <= x <= boundary.box[2] and boundary.box[1] <= y <= boundary.box[3]):
             return None
         point = in_bounds.get(node_id, False)
         if point is False:

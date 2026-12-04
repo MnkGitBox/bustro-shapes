@@ -42,7 +42,8 @@ def load(path, keep):
 def tagged_ways(path, key, keep=None):
     """Yields (way id, tags, [(node id, lng e7, lat e7)]) for each way with tag key that keep(tags) accepts (all if None).
 
-    Locations are OSM's own fixed-point integers (degrees x 10^7). A node missing from the extract is left out.
+    Locations are OSM's own fixed-point integers (degrees x 10^7). A node missing from the extract has None for both, so
+    callers split the way there rather than join its neighbours.
     """
     processor = (
         osmium.FileProcessor(path, osmium.osm.NODE | osmium.osm.WAY)
@@ -54,5 +55,5 @@ def tagged_ways(path, key, keep=None):
         tags = {tag.k: tag.v for tag in way.tags}
         if keep is not None and not keep(tags):
             continue
-        refs = [(node.ref, node.location.x, node.location.y) for node in way.nodes if node.location.valid()]
+        refs = [(node.ref, node.location.x, node.location.y) if node.location.valid() else (node.ref, None, None) for node in way.nodes]
         yield way.id, tags, refs

@@ -27,6 +27,7 @@ class ClassifyTests(unittest.TestCase):
             ({"highway": "corridor"}, fmt.CORRIDOR),
             ({"highway": "path"}, fmt.PATH),
             ({"highway": "cycleway", "foot": "designated"}, fmt.PATH),
+            ({"highway": "cycleway", "foot": "permissive"}, fmt.PATH),
             ({"highway": "steps"}, fmt.STEPS),
             ({"highway": "track"}, fmt.ROAD),
             ({"highway": "service"}, fmt.ROAD),
@@ -110,12 +111,27 @@ class ContractionTests(unittest.TestCase):
         self.assertEqual([gen.microdegrees(v) for v in (13000005, 13000004, -13000005, -13000004)], [1300001, 1300000, -1300001, -1300000])
 
 
+def ring(x0, y0, x1, y1):
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    return [(a[0], a[1], b[0], b[1]) for a, b in zip(corners, corners[1:])]
+
+
+class ReadSegmentsTests(unittest.TestCase):
+    def test_a_node_missing_from_the_extract_splits_the_way(self):
+        # Node 2 has no location, so 1 and 3 must not become neighbours.
+        refs = [(1, 1038000000, 13000000), (2, None, None), (3, 1038002000, 13000000), (4, 1038003000, 13000000)]
+        original = gen.osm_pbf.tagged_ways
+        gen.osm_pbf.tagged_ways = lambda *_args: iter([(9, {"highway": "footway"}, refs)])
+        try:
+            segments, positions = gen.read_segments("unused.pbf", gen.Boundary(ring(1030000000, 10000000, 1040000000, 20000000)), collections.Counter())
+        finally:
+            gen.osm_pbf.tagged_ways = original
+        self.assertEqual(segments, {(3, 4): fmt.FOOTWAY})
+        self.assertEqual(sorted(positions), [1, 3, 4])
+
+
 class BoundaryTests(unittest.TestCase):
     def test_even_odd_with_a_hole(self):
-        def ring(x0, y0, x1, y1):
-            corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
-            return [(a[0], a[1], b[0], b[1]) for a, b in zip(corners, corners[1:])]
-
         boundary = gen.Boundary(ring(0, 0, 1000000, 1000000) + ring(400000, 400000, 600000, 600000))
         self.assertTrue(boundary.contains(100000, 100000))
         self.assertFalse(boundary.contains(500000, 500000))

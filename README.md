@@ -1,8 +1,9 @@
 # bustro-shapes
 
-Builds the bus route and rail track shapes the Bustro iOS app downloads: the road between each pair of consecutive bus
-stops of an LTA bus direction, and the track between each pair of consecutive MRT and LRT stations. Shapes come from
-OpenStreetMap route relations, matched and cut against LTA DataMall's stop sequences.
+Builds the bus route and rail track shapes and the walk graph the Bustro iOS app downloads: the road between each pair
+of consecutive bus stops of an LTA bus direction, the track between each pair of consecutive MRT and LRT stations, and
+Singapore's foot network for routing walks on the phone. Shapes come from OpenStreetMap route relations, matched and cut
+against LTA DataMall's stop sequences; the walk graph comes from OpenStreetMap's walkable ways.
 
 Outputs (format v1, see the app's shape format contract):
 
@@ -24,7 +25,8 @@ the same bytes.
 The shapes are derived from OpenStreetMap data: © OpenStreetMap contributors, available under the
 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See
 <https://www.openstreetmap.org/copyright>. The generated files are a derived database under ODbL 1.0
-([DATA_LICENSE.md](DATA_LICENSE.md)) and carry that attribution in their `attribution` field. Stop and station
+([DATA_LICENSE.md](DATA_LICENSE.md)) and carry that attribution in their `attribution` field (the walk graph in its
+header). Stop and station
 sequences come from LTA DataMall.
 
 The code in this repository is under the MIT licence ([LICENSE](LICENSE)).
@@ -73,13 +75,15 @@ gaps); edit it by hand and keep about 47 rows.
 
 `.github/workflows/publish.yml` runs every Monday at 04:00 Singapore time and on demand. It fetches the inputs,
 builds, runs `check_publish.py` and keeps the outputs and report as a run artifact for 90 days. When the files
-changed, it publishes them with the report as a GitHub Release (the ODbL public copy). It then deploys `out/` (without
+changed, it publishes them, the walk graph included, with the bus and walk reports as a GitHub Release (the ODbL
+public copy). It then deploys `out/` (without
 `report/`) to Firebase Hosting at <https://bustro-shapes.web.app>, where the app reads `manifest.json`.
 
 `check_publish.py` stops the deploy when fewer than 90% of bus directions pass, or when bus routes or rail hops drop
 by more than 5% from what is published. For the walk graph it downloads the published graph, runs the same checks on
 it, and stops the deploy when the regression walks' median detour or road share rises by more than 0.02, more of them
-have no path, or a check's count grows by more than max(3, 5%). Nothing published yet passes.
+have no path, or a check's count grows by more than max(3, 5%), and when the graph is over 8 MB. Nothing published yet
+passes.
 
 The workflow needs:
 

@@ -1,3 +1,8 @@
+import contextlib
+import io
+import json
+import os
+import tempfile
 import unittest
 
 import check_publish
@@ -142,6 +147,22 @@ class GateTests(unittest.TestCase):
         self.assertEqual(len(self.problems(disconnectedPieces=14)), 1)
         self.assertEqual(self.problems(stopDetours=2100), [])
         self.assertEqual(len(self.problems(stopDetours=2101)), 1)
+
+
+class SizeGateTests(unittest.TestCase):
+    def problems(self, size):
+        with tempfile.TemporaryDirectory() as out:
+            os.mkdir(os.path.join(out, "report"))
+            with open(os.path.join(out, "report", "walk-metrics.json"), "w", encoding="utf-8") as file:
+                json.dump(dict(GateTests.LIVE, regressionWalks=40), file)
+            with open(os.path.join(out, check_publish.WALK_GRAPH), "wb") as file:
+                file.truncate(size)
+            with contextlib.redirect_stdout(io.StringIO()):
+                return check_publish.check_walk_graph(out, None)
+
+    def test_a_graph_at_the_limit_passes_and_one_byte_over_fails(self):
+        self.assertEqual(self.problems(8_000_000), [])
+        self.assertEqual(self.problems(8_000_001), ["walk-graph-v1.bin is 8000001 bytes, over 8000000"])
 
 
 if __name__ == "__main__":

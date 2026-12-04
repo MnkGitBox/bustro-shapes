@@ -9,7 +9,7 @@ import sys
 
 import geo
 
-FILES = ["bus-shapes-v1.json", "rail-shapes-v1.json"]
+FILES = ["bus-shapes-v1.json", "rail-shapes-v1.json", "walk-graph-v1.bin"]
 
 
 def main(output_dir):

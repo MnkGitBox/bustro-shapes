@@ -78,14 +78,17 @@ jobs:
           tag="shapes-$(date -u +%Y-%m-%d)"
           if gh release view "$tag" >/dev/null 2>&1; then tag="$tag-${{ github.run_number }}"; fi
           {
-            echo "Bus and rail route shapes for the Bustro app, built from OpenStreetMap and LTA DataMall."
+            echo "Bus and rail route shapes and the walk graph for the Bustro app, built from OpenStreetMap and LTA DataMall."
             echo
             sed -n '3,10p' out/report/bus-report.md
+            echo
+            sed -n '3,12p' out/report/walk-report.md
             echo
             echo "© OpenStreetMap contributors. The files are a derived database under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/); see [DATA_LICENSE.md](DATA_LICENSE.md)."
           } > notes.md
           gh release create "$tag" --title "Shapes $(date -u +%Y-%m-%d)" --notes-file notes.md \
-            out/bus-shapes-v1.json out/rail-shapes-v1.json out/manifest.json out/report/bus-report.md out/report/bus-report.csv
+            out/bus-shapes-v1.json out/rail-shapes-v1.json out/walk-graph-v1.bin out/manifest.json \
+            out/report/bus-report.md out/report/bus-report.csv out/report/walk-report.md out/report/walk-report.csv
 
       - name: Deploy
         if: github.event_name == 'schedule' || inputs.deploy

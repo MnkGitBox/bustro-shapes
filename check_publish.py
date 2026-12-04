@@ -24,6 +24,8 @@ import walk_graph_format as fmt
 MIN_PASS_SHARE = 0.9
 MAX_DROP = 0.05
 WALK_GRAPH = "walk-graph-v1.bin"
+# Every rider with walk routing on downloads it; the graph is about 4 MB.
+MAX_WALK_GRAPH_BYTES = 8_000_000
 # Tolerances over the live graph, so one small OSM edit can't block every later publish: the baseline moves only when
 # a graph is published.
 MAX_MEDIAN_RATIO_RISE = 0.02
@@ -81,6 +83,9 @@ def check_walk_graph(output_dir, base_url):
     with open(os.path.join(output_dir, "report", "walk-metrics.json"), encoding="utf-8") as file:
         new = json.load(file)
     print(f"new walk graph: {walk_checks.summary(new)}")
+    size = os.path.getsize(os.path.join(output_dir, WALK_GRAPH))
+    if size > MAX_WALK_GRAPH_BYTES:
+        return [f"{WALK_GRAPH} is {size} bytes, over {MAX_WALK_GRAPH_BYTES}"]
     if not base_url:
         return []
     data = published_bytes(base_url, WALK_GRAPH)

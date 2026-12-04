@@ -1,0 +1,76 @@
+{
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "nodes": [
+    {
+      "latitude": 1300000,
+      "longitude": 103800000
+    },
+    {
+      "latitude": 1300500,
+      "longitude": 103801000
+    },
+    {
+      "latitude": 1301000,
+      "longitude": 103800200
+    },
+    {
+      "latitude": 1301500,
+      "longitude": 103801500
+    }
+  ],
+  "edges": [
+    {
+      "from": 0,
+      "to": 1,
+      "lengthDm": 1243,
+      "costDm": 1243,
+      "kind": 0
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "lengthDm": 2651,
+      "costDm": 3049,
+      "kind": 3
+    },
+    {
+      "from": 1,
+      "to": 3,
+      "lengthDm": 1192,
+      "costDm": 1192,
+      "kind": 9
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "lengthDm": 1452,
+      "costDm": 1888,
+      "kind": 4
+    }
+  ],
+  "shapeStarts": [
+    0,
+    0,
+    3,
+    4,
+    4
+  ],
+  "shapePoints": [
+    {
+      "latitude": 1300400,
+      "longitude": 103799800
+    },
+    {
+      "latitude": 1300300,
+      "longitude": 103799600
+    },
+    {
+      "latitude": 1300800,
+      "longitude": 103809600
+    },
+    {
+      "latitude": 1301000,
+      "longitude": 103801300
+    }
+  ]
+}

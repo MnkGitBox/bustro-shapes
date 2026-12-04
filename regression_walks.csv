@@ -1,0 +1,48 @@
+id,category,description,from_lat,from_lng,to_lat,to_lng
+N01,named,"stop 64111 (Opposite Blk 953) to stop 64119 (Blk 953), the overhead bridge with a sidewalk gap in OSM",1.375947,103.876856,1.376736,103.877158
+N02,named,"stop 64119 (Blk 953) to stop 64111 (Opposite Blk 953), the overhead bridge with a sidewalk gap in OSM",1.376736,103.877158,1.375947,103.876856
+N03,named,Toa Payoh (NSL) Exit A to the nearest bay of stop 52009 (Toa Payoh Interchange),1.332332,103.847514,1.332235,103.847715
+C01,crossing,stop 25501 (Kee Wee Hup Kee) across the road to stop 25509 (Opposite Kee Wee Hup Kee),1.333788,103.643649,1.333524,103.643670
+C02,crossing,stop 28359 (Blk 350) across the road to stop 28351 (Opposite Blk 350),1.343928,103.731225,1.343601,103.731035
+C03,crossing,stop 15219 (Pasir View Park) across the road to stop 15211 (Opposite Pasir View Park),1.278180,103.786972,1.277929,103.786362
+C04,crossing,stop 18221 (National University Hospital) across the road to stop 18239 (Opposite National University Hospital),1.296294,103.783442,1.296827,103.783170
+C05,crossing,stop 82079 (Tanjong Katong Girls' School) across the road to stop 82071 (Opposite Tanjong Katong Girls' School),1.308056,103.895204,1.307218,103.895411
+C06,crossing,stop 84541 (Blk 42) across the road to stop 84549 (Opposite Blk 42),1.327598,103.925178,1.327218,103.925108
+T01,transfer,Clarke Quay Exit G to stop 04222 (Clarke Quay Station Exit E),1.289234,103.846726,1.289083,103.847214
+T02,transfer,Simei exit A to stop 96169 (Simei Station),1.342715,103.953772,1.342259,103.953416
+T03,transfer,Yio Chu Kang exit C to stop 55509 (Yio Chu Kang Interchange),1.381750,103.844722,1.382505,103.844687
+T04,transfer,Eunos exit C to stop 82009 (Eunos Interchange),1.319618,103.903220,1.319543,103.902379
+T05,transfer,Buangkok (NEL) - Exit B to stop 67601 (Buangkok Station Exit B),1.382843,103.893342,1.383345,103.893268
+T06,transfer,Woodlands exit 1 to stop 47008 (Woodlands Temporary Interchange),1.436748,103.785856,1.437293,103.785567
+A01,access,stop 67201 (Blk 206A) to Mutual Healthcare Medical Clinic (clinic),1.386717,103.896338,1.385709,103.897298
+E01,egress,Ayush Ayurvedic (clinic) to stop 07111 (After Blk 672B),1.310018,103.852281,1.308731,103.853138
+A02,access,Eunos exit C to Crescent Clinic & Surgery (clinic),1.319618,103.903220,1.321313,103.902750
+E02,egress,Nanyang Polytechnic (school) to stop 55329 (Nanyang Polytechnic),1.380099,103.849099,1.379061,103.847211
+A03,access,"stop 18179 (Opposite Weyhill Close) to Ear, Nose & Throat Specialist Clinic (clinic)",1.299838,103.793049,1.302303,103.793241
+E03,egress,Medicane Associates (clinic) to stop 66339 (Blk 101),1.369879,103.870371,1.371231,103.870473
+A04,access,stop 22499 (Opposite Blk 662C) to Malaysia Boleh! (food court),1.337304,103.704992,1.338962,103.705123
+E04,egress,Everyday Come Coffee Shop (food court) to stop 76279 (Blk 491C),1.363105,103.955838,1.361942,103.955112
+A05,access,stop 49021 (Whye Wah Devt & Construction) to Lim kopi (food court),1.413342,103.751779,1.412611,103.748288
+E05,egress,De Tian (food court) to stop 43221 (Blk 267),1.349926,103.759651,1.348802,103.760682
+L01,linkway,stop 67319 (Farmway Station Exit A) to stop 67699 (Blk 334A) under covered linkways,1.397354,103.888922,1.398717,103.889944
+L02,linkway,stop 40179 (Environment Building) to Newton (NSL/DTL) Exit B under covered linkways,1.311332,103.836870,1.312025,103.838152
+L03,linkway,stop 71109 (Maha Bodhi School) to stop 72019 (Opposite Blk 322) under covered linkways,1.328344,103.902584,1.328848,103.905466
+L04,linkway,stop 78061 (Blk 104) to stop 78179 (Opposite Blk 108) under covered linkways,1.368226,103.958488,1.367915,103.956563
+L05,linkway,stop 43131 (Bukit Panjang Primary School) to stop 44379 (Opposite Blk 219) under covered linkways,1.373352,103.770148,1.373492,103.772934
+L06,linkway,stop 55181 (Opposite Yio Chu Kang Station) to stop 55209 (Opposite Blk 646) under covered linkways,1.381342,103.843919,1.378667,103.844863
+B01,bridge,"stop 65289 (Opposite Punggol Secondary/Blk 195E) to stop 65281 (Punggol Secondary/Blk 601B) over the footbridge, OSM way 546456686",1.401723,103.907601,1.401923,103.907859
+B02,bridge,"stop 54619 (Opposite Blk 220) to stop 54611 (Blk 220) over the footbridge, OSM way 198458352",1.364612,103.840522,1.364939,103.840544
+B03,bridge,"stop 43419 (After Bukit Batok Station/Blk 628) to stop 43411 (Opposite Blk 628) over the footbridge, OSM way 137465240",1.351548,103.750047,1.351757,103.750256
+B04,bridge,"stop 67991 (Opp Blk 461B) to stop 67999 (Blk 461B) over the footbridge, OSM way 884969538",1.395319,103.871508,1.394990,103.871459
+B05,bridge,"stop 11101 (Farrer Road Market) to stop 11109 (Spanish Village) over the footbridge, OSM way 168414099",1.316164,103.805967,1.315520,103.805734
+U01,underpass,"stop 85091 (Tanah Merah Station Exit 2) to stop 85099 (Tanah Merah Station Exit 1) through the underpass, OSM way 1169307082",1.327547,103.946256,1.326891,103.946489
+U02,underpass,"stop 24049 (Pasir Laba Camp) to stop 24041 (Opposite Pasir Laba Camp) through the underpass, OSM way 539512926",1.330924,103.673785,1.330319,103.675008
+U03,underpass,"stop 22019 (Aft Tractor Rd) to stop 22011 (Before Jurong Hill) through the underpass, OSM way 104801234",1.322024,103.707063,1.321309,103.707772
+U04,underpass,"stop 01119 (After Bugis Station Exit C) to stop 01039 (Bugis Cube) through the underpass, OSM way 473041870 (Malay Street)",1.299572,103.855145,1.298276,103.855555
+U05,underpass,"stop 81119 (Paya Lebar Station Exit C) to stop 81111 (Paya Lebar Station Exit B) through the underpass, OSM way 188867494 (Underground Walkway)",1.318422,103.891701,1.318524,103.892164
+P01,park-connector,along Ang Mo Kio Ave 5 Park Connector,1.377754,103.836326,1.377743,103.828310
+P02,park-connector,along Lornie Park Connector,1.341262,103.827201,1.339367,103.820155
+P03,park-connector,along Choa Chu Kang Park Connector,1.376510,103.736293,1.383372,103.741409
+P04,park-connector,along Coney Island Park Connector,1.403760,103.926479,1.399388,103.930089
+P05,park-connector,along Jurong Park Connector,1.339441,103.733957,1.339626,103.742639
+P06,park-connector,along Jalan Pelikat Park Connector,1.353150,103.880845,1.354758,103.887715
